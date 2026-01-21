@@ -4,7 +4,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 // import 'package:http/http.dart' as http;
 // import 'dart:convert';
 import 'dart:async';
-// import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 //  chuyển qua webview_page.dart để chạy ứng dụng là được
 class LoginScreen extends StatefulWidget {
@@ -46,6 +46,21 @@ class _LoginScreenState extends State<LoginScreen> {
           },
           onWebResourceError: (WebResourceError error) {
             debugPrint('WebView error: ${error.description}');
+          },
+          onNavigationRequest: (NavigationRequest request) {
+            final Uri uri = Uri.parse(request.url);
+            // Handle HTTP/HTTPS
+            if (uri.scheme == 'http' || uri.scheme == 'https') {
+              // Force Telegram links to open externally
+              if (uri.host == 't.me' || uri.host == 'telegram.me') {
+                launchUrl(uri, mode: LaunchMode.externalApplication);
+                return NavigationDecision.prevent;
+              }
+              return NavigationDecision.navigate;
+            }
+            // Handle custom schemes (intent://, tg://, etc.)
+            launchUrl(uri, mode: LaunchMode.externalApplication);
+            return NavigationDecision.prevent;
           },
         ),
       )
